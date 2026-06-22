@@ -9,47 +9,54 @@ Tudo que esta aqui foi escrito com base em pesquisas que fiz em diversas fontes 
 
 ##  	Conectar e conectar direto em um banco:
 
-		$ sudo \-u postgres psql  
-$ sudo \-u postgres psql nome\_banco  
+		$ sudo -u postgres psql  
+		$ sudo -u postgres psql nome_banco  
 	
 
 ### 	Conectar em um servidor diferente:
 
-			psql \-h endereco\_do\_servidor \-p porta \-U usuario \-d nome\_do\_banco
+			psql -h endereco_do_servidor -p porta -U usuario -d nome_do_banco
 
 ## Listar todos bancos de dados:
 
-		postgres=\# \\l
+		postgres= # \l
 
 ## Conectar a um banco de dados:
 
-		postgres=\# \\c nome\_banco
+		postgres= # \c nome_banco
 
 Desconectar:  
-		postgres=\# \\q
+		postgres= #  \q
 
 # **Trabalhando**
 
-	Mostrar versão:  
-		SHOW SERVER\_VERSION;
+ Mostrar versão:
+	
+		SHOW SERVER_VERSION;
 
 Mostrar arquivo de configuração (postgresql.conf)  
-	 show config\_file
+	 
+	 show config_file
 
 Mostrar status do sistema:  
-\\conninfo
+
+	\conninfo
 
 Mostrar ambiente de variável:  
+	
 	 SHOW ALL;
 
 Mostrar permissões do usuário atual:  
-	\\du  
+	
+		\du  
 	  
-	Mostrar todas as tabelas de um database:  
-		\\dt
+Mostrar todas as tabelas de um database:  
+		
+		\dt
 
-	Listar funções:  
-		\\df \<schema\> 
+Listar funções:  
+		
+		\df  <schema> 
 
 # **Cluster**
 
@@ -72,7 +79,7 @@ Nesse vídeo podemos ter uma noção de como fazer as configurações:
 
 ### Logs, como configurar e visualizar:
 
-tudo é explicado ai no link do vídeo☝️
+tudo é explicado ai no link do vídeo☝️ --Será adicionado no futuro nesse documento
 
 ### postgresql.conf:
 
@@ -109,9 +116,9 @@ tudo é explicado ai no link do vídeo☝️
    Limita o número de conexões abertas simultaneamente. Quanto mais conexões, mais pesado o servidor fica 
 
 
-### PG\_HBA.CONF:
+### PG_HBA.CONF:
 
-Os arquivos pg\_hba.conf e postgresql.conf são dois arquivos de configuração essenciais no PostgreSQL. Eles controlam, respectivamente, o acesso ao banco de dados e várias configurações do servidor.
+Os arquivos pg_hba.conf e postgresql.conf são dois arquivos de configuração essenciais no PostgreSQL. Eles controlam, respectivamente, o acesso ao banco de dados e várias configurações do servidor.
 
 **Função:** Controla as permissões de acesso ao banco de dados, determinando quais usuários podem se conectar e de onde (IPs), além de especificar o método de autenticação utilizado.
 
@@ -119,73 +126,73 @@ Os arquivos pg\_hba.conf e postgresql.conf são dois arquivos de configuração 
 
 **Principais regras de autenticação e o que cada uma delas faz:**
 
-##### 1\. `trust`
+##### 1. `trust`
 
 * **O que faz**: Permite que qualquer cliente se conecte sem fornecer uma senha, confiando que o cliente é autêntico.  
 * **Uso comum**: Ambientes de desenvolvimento ou situações onde a segurança de conexão não é uma preocupação, como um servidor local seguro.  
 * **Cuidado**: Muito insegura, pois não há verificação de credenciais.
 
-  ##### 2\. `password`
+  ##### 2. `password`
 
 * **O que faz**: O cliente precisa fornecer uma senha em texto simples, mas o PostgreSQL não faz hash dessa senha.  
 * **Uso comum**: Pouco comum, pois a senha é transmitida em texto claro. Geralmente evitada em favor de métodos mais seguros.  
 * **Cuidado**: A senha é enviada em texto claro pela rede, então use apenas em redes confiáveis ou sobre canais seguros (como SSL).
 
-  ##### 3\. `md5`
+  ##### 3. `md5`
 
 * **O que faz**: Solicita ao cliente que forneça uma senha e a senha é transmitida usando o hash MD5, o que a torna mais segura do que o método `password`.  
 * **Uso comum**: Método padrão para autenticação de senha em PostgreSQL. A senha não é transmitida em texto claro.  
 * **Cuidado**: MD5 é considerado relativamente seguro, mas não tão forte quanto métodos mais modernos.
 
-  ##### 4\. `scram-sha-256`
+  ##### 4. `scram-sha-256`
 
 * **O que faz**: Usa o protocolo `SCRAM-SHA-256` para autenticação, que é um método de hash de senha mais forte e moderno que o MD5.  
 * **Uso comum**: Em sistemas onde a segurança é uma preocupação maior, `scram-sha-256` é preferível ao `md5` por ser mais robusto contra ataques de força bruta.  
 * **Cuidado**: Requer PostgreSQL 10 ou superior. Recomendado para quem busca mais segurança na autenticação por senha.
 
-  ##### 5\. `peer`
+  ##### 5. `peer`
 
 * **O que faz**: Funciona apenas em conexões locais (unix socket). Verifica a identidade do usuário do sistema operacional para autenticar automaticamente no PostgreSQL, sem senha.  
 * **Uso comum**: Comum em sistemas UNIX/Linux para conexões locais, onde o usuário do sistema e o usuário do banco de dados devem ser o mesmo.  
 * **Cuidado**: Só deve ser usado quando há confiança na segurança local do servidor.
 
-  ##### 6\. `ident`
+  ##### 6. `ident`
 
 * **O que faz**: Usa um servidor externo ou serviço local de `ident` para verificar o nome do usuário do sistema operacional que está tentando se conectar, comparando com o nome de usuário no PostgreSQL.  
 * **Uso comum**: Mais comum em redes locais confiáveis, onde o `ident` é usado para mapear os usuários do sistema operacional para os usuários do banco de dados.  
 * **Cuidado**: Depende de um serviço `ident` que pode não ser confiável ou seguro. Melhor evitar em ambientes inseguros ou expostos à internet.
 
-  ##### 7\. `ldap`
+  ##### 7. `ldap`
 
 * **O que faz**: Autentica o usuário usando um servidor LDAP (Lightweight Directory Access Protocol). O cliente fornece um nome de usuário e senha, que são verificados no servidor LDAP.  
 * **Uso comum**: Em empresas ou grandes redes onde há um servidor LDAP centralizado para autenticação.  
 * **Cuidado**: Requer uma configuração de servidor LDAP funcional e configurada adequadamente.
 
-  ##### 8\. `radius`
+  ##### 8. `radius`
 
 * **O que faz**: Autentica usando um servidor RADIUS (Remote Authentication Dial-In User Service). O PostgreSQL envia o nome de usuário e a senha ao servidor RADIUS para verificação.  
 * **Uso comum**: Em redes corporativas onde a autenticação centralizada é necessária via servidor RADIUS.  
 * **Cuidado**: Requer um servidor RADIUS externo para autenticação.
 
-  ##### 9\. `cert`
+  ##### 9. `cert`
 
 * **O que faz**: Exige que o cliente forneça um certificado SSL, que é verificado pelo PostgreSQL. O nome comum (CN) do certificado deve corresponder ao nome de usuário do banco de dados.  
 * **Uso comum**: Quando se deseja autenticação por certificado para conexões seguras e criptografadas.  
 * **Cuidado**: Requer configuração de certificados SSL, mas é muito seguro.
 
-  ##### 10\. `gss`
+  ##### 10. `gss`
 
 * **O que faz**: Usa o protocolo GSSAPI (Generic Security Services Application Program Interface) para autenticação, comum em ambientes com Kerberos.  
 * **Uso comum**: Em redes corporativas que utilizam Kerberos para autenticação centralizada.  
 * **Cuidado**: Requer configuração e infraestrutura de Kerberos, o que pode ser complexo.
 
-  ##### 11\. `sspi`
+  ##### 11. `sspi`
 
 * **O que faz**: Similar ao `gss`, mas específico para autenticação no Windows usando SSPI (Security Support Provider Interface).  
 * **Uso comum**: Em ambientes Windows onde se utiliza autenticação integrada do Active Directory.  
 * **Cuidado**: Específico para plataformas Windows.
 
-  ##### 12\. `pam`
+  ##### 12. `pam`
 
 * **O que faz**: Usa o sistema PAM (Pluggable Authentication Modules) do sistema operacional para autenticar usuários.  
 * **Uso comum**: Quando se quer integrar a autenticação do PostgreSQL com os métodos de autenticação do sistema operacional.  
@@ -193,14 +200,14 @@ Os arquivos pg\_hba.conf e postgresql.conf são dois arquivos de configuração 
 
 # **Stack Builder: Componentes Adicionais**
 
-	O Stack Builder é uma aplicação que permite instalar componentes adicionais do PostgreSQL \- como drivers de conexão, ferramentas de administração, bibliotecas de programação, entre outros. O Stack Builder é importante porque:
+	O Stack Builder é uma aplicação que permite instalar componentes adicionais do PostgreSQL - como drivers de conexão, ferramentas de administração, bibliotecas de programação, entre outros. O Stack Builder é importante porque:
 
 1. Facilita a instalação: Permite que o usuário instale novos componentes com poucos cliques, sem a necessidade de buscas manuais.  
 2. Mantém a compatibilidade: Os componentes disponíveis foram testados para garantir compatibilidade com a versão do PostgreSQL instalada.  
 3. Ampla gama de ferramentas: Oferece uma coleção abrangente de ferramentas que podem aprimorar o desempenho, a segurança e a funcionalidade do PostgreSQL.
 
 Para podermos ver todas as extensões que tem no postgres podemos utilizar o seguinte comando:  
-	select \* from pg\_avaible\_extensions
+	select * from pg_avaible_extensions
 
 São muitos componentes, porém os mais importantes de um DBA saber são esses:
 
@@ -226,7 +233,7 @@ São muitos componentes, porém os mais importantes de um DBA saber são esses:
 **Npgsql v3.2.6-3**
 
 * Descrição: Npgsql é um driver de .NET para PostgreSQL.  
-* Funcionalidade: Permite que aplicações escritas em linguagens compatíveis com .NET (como C\# e VB.NET) se conectem e interajam com bancos de dados PostgreSQL. Ele é essencial para desenvolvedores que estão construindo aplicações .NET que necessitam de persistência de dados no PostgreSQL.
+* Funcionalidade: Permite que aplicações escritas em linguagens compatíveis com .NET (como C# e VB.NET) se conectem e interajam com bancos de dados PostgreSQL. Ele é essencial para desenvolvedores que estão construindo aplicações .NET que necessitam de persistência de dados no PostgreSQL.
 
 **pgJDBC v42.2.7-1**
 
@@ -296,11 +303,11 @@ Quando damos um update, ou delete, o postgres não apaga ou atualiza de fato o r
 
 para saber quantas tuplas mortas possui o banco de dados:
 
-**SELECT relname, n\_dead\_tup FROM pg\_stat\_user\_tables;**
+**SELECT relname, n_dead_tup FROM pg_stat_user_tables;**
 
 Para saber quanto de memória o banco de dados esta usando:
 
-**SELECT pg\_size\_pretty(pg\_relation\_size('instrutor'));**
+**SELECT pg_size_pretty(pg_relation_size('instrutor'));**
 
 ### Vacuum
 
@@ -327,7 +334,7 @@ O Analyze atualiza as estatísticas usadas pelo otimizador de consultas para dec
 
 Os Índices são fundamentais para otimizar o desempenho das consultas SQL, pois quando executamos comandos como SELECT em tabelas grandes, o processo pode ser extremamente lento se não possuírem índices.  
 Sem índices, o banco de dados examina cada linha da tabela para encontrar os dados solicitados, resultando em um desempenho baixo e demorando muito para apresentar a resposta. Portanto o índice é uma estrutura separada da tabela que melhora a velocidade das operações de recuperação de dados.  
-\*É possível comparar o índice a um índice de livro, que nos permite localizar rapidamente uma página ao procurar por um assunto específico.
+*É possível comparar o índice a um índice de livro, que nos permite localizar rapidamente uma página ao procurar por um assunto específico.
 
 ## **Tipos de índice:**
 
@@ -336,7 +343,7 @@ Existem diversos tipos de índices do Postgres:
 ### Índice B-Tree: 
 
 	O  índice B-tree (árvore binária), é o mais utilizado e emprega um algoritmo de árvore para localizar elementos na tabela de forma mais rápida. Ele é ideal para consultas que envolvem teste de intervalo, como maior, menor, menor ou igual. Embora funcione bem para buscas  de igualdade, existe um tipo de índice específico mais adequado para esse tipo de consulta.  
-**CREATE** INDEX idx\_codigo\_do\_produto\_btree **ON** tabela\_de\_produtos (CODIGO\_DO\_PRODUTO);
+**CREATE** INDEX idx_codigo_do_produto_btree **ON** tabela_de_produtos (CODIGO_DO_PRODUTO);
 
 #### Aprofundando no B-Tree:
 
@@ -371,18 +378,18 @@ Uma página é a unidade básica de armazenamento no PostgreSQL. Cada página te
 ### Índice Hash:
 
 	O índice Hash utiliza tabelas Hash na memória para organizar os dados da tabela, tornando- se mais eficiente para consultas que envolvem igualdades. Embora o índice B-tree também possa lidar com esse tipo de consulta, o índice Hash é mais eficaz para esse próposito  
-**CREATE** INDEX idx\_cpf\_cliente\_hash **ON** tabela\_de\_clientes **USING** HASH (CPF); 
+**CREATE** INDEX idx_cpf_cliente_hash **ON** tabela_de_clientes **USING** HASH (CPF); 
 
 ### Índice GIST:
 
 Esse índice é utilizado para ordenar dados geográficos. Ele também possui uma extensão **SP-GIST** que utiliza uma variante de posicionamento de mapas:  
-**CREATE** INDEX idx\_tabela\_de\_clientes\_geo **ON** tabela\_de\_clientes\_geo **USING** GIST (geometria);
+**CREATE** INDEX idx_tabela_de_clientes_geo **ON** tabela_de_clientes_geo **USING** GIST (geometria);
 
 ### Outros: 
 
 	Outro índice interessante é o índice BRIN, que é mais compacto  e pode ser utilizado em tabelas muito grandes para consultas com intervalos de valores
 
-\*Cada índice tem suas vantagens e desvantagens, e é importante que a pessoa DBA conheça e saiba quando utilizar o índice correto, dependendo da natureza das consultas e do campo a ser indexado 
+*Cada índice tem suas vantagens e desvantagens, e é importante que a pessoa DBA conheça e saiba quando utilizar o índice correto, dependendo da natureza das consultas e do campo a ser indexado 
 
 ## **Índices Especiais**
 
@@ -391,7 +398,7 @@ Esse índice é utilizado para ordenar dados geográficos. Ele também possui um
 ### Índices Parciais:
 
 	Um índice parcial é aplicado apenas a um subconjunto de linhas da tabela, baseado em uma condição (uma cláusula WHERE). Isso reduz o tamanho do índice e melhora a eficiência em casos específicos.  
-**CREATE** INDEX idx\_bairro\_parcial **ON** tabela\_de\_clientes (BAIRRO) **WHERE** BAIRRO \= 'Centro'; 
+**CREATE** INDEX idx_bairro_parcial **ON** tabela_de_clientes (BAIRRO) **WHERE** BAIRRO = 'Centro'; 
 
 * #### Observações do índice parcial:
 
@@ -399,13 +406,13 @@ Um **índice parcial** só cobre as linhas que atendem a uma condição específ
 uma **redução no custo de escrita** pois como o índice parcial tem menos entradas, operações como `INSERT` ou `UPDATE` afetam menos linhas.  
 Esse tipo de índice deve ser usado em casos de uso com condições específicas onde apenas um subconjunto de linhas é frequentemente consultado, como produtos "ativos" ou pedidos "pendentes". Também podendo ser uma escolha em casos onde o índice normal estiver tornando as operações de escrita muito lentas (e a consulta atende os critérios de trazer apenas um subconjunto de linhas)
 
-\*É importante estar atento pois o índice parcial só será aproveitado se a condição dele for atendida, caso não for, o benefício do índice será perdido
+*É importante estar atento pois o índice parcial só será aproveitado se a condição dele for atendida, caso não for, o benefício do índice será perdido
 
 ### Índice Funcional:
 
 O índice funcional (ou baseado em expressão) é criado com base no resultado de uma função ou expressão aplicada a uma ou mais colunas. Ele é útil para consultas que realizam transformações constantes nas colunas.  
 Esse índice será usado quando houver uma condição (exemplo: where nome like ‘victor’) envolvendo a função (LOWER(NOME)), como:  
-**CREATE** INDEX idx\_nome\_lower **ON** tabela\_de\_vendedores (LOWER(NOME));  
+**CREATE** INDEX idx_nome_lower **ON** tabela_de_vendedores (LOWER(NOME));  
  
 
 * #### Observações do índice funcional
@@ -424,7 +431,7 @@ Porém esse impacto pode ser menor se:
 ### Índice Composto:
 
 	Um índice composto é criado para abranger **duas ou mais colunas** da tabela. Ele é ideal quando consultas frequentemente filtram ou ordenam os dados com base em múltiplas colunas.  
-**CREATE** INDEX idx\_bairro\_idade **ON** tabela\_de\_clientes (IDADE, BAIRRO);
+**CREATE** INDEX idx_bairro_idade **ON** tabela_de_clientes (IDADE, BAIRRO);
 
 * #### Observações do índice composto:
 
@@ -437,9 +444,9 @@ Porém esse impacto pode ser menor se:
 
 # **Monitoramento**
 
-## **pg\_stat\_activity e pg\_stat\_statements**
+## **pg_stat_activity e pg_stat_statements**
 
-### 	pg\_stat\_activity:
+### 	pg_stat_activity:
 
 #### 	O que é?:
 
@@ -465,23 +472,23 @@ Você pode consultar o `pg_stat_activity` diretamente para monitorar a atividade
 
 1. Listar todas as conexões ativas:
 
-SELECT \* FROM pg\_stat\_activity;
+SELECT * FROM pg_stat_activity;
 
 2.  Ver queries que estão executando há mais de 1 minuto:
 
-SELECT pid, usename, query, state, now() \- query\_start AS runtime  
-FROM pg\_stat\_activity  
-WHERE state \= 'active' AND now() \- query\_start \> interval '1 minute';
+SELECT pid, usename, query, state, now() - query_start AS runtime  
+FROM pg_stat_activity  
+WHERE state = 'active' AND now() - query_start > interval '1 minute';
 
 3. Finalizar uma query específica (usando o PID):
 
-SELECT pg\_terminate\_backend(\<pid\>);
+SELECT pg_terminate_backend(<pid>);
 
 #### Links:
 
 [https://cursos.alura.com.br/course/postgresql-administracao-monitoramento/task/167784](https://cursos.alura.com.br/course/postgresql-administracao-monitoramento/task/167784)
 
-### pg\_statements:
+### pg_statements:
 
 	
 
@@ -507,11 +514,11 @@ Depois de habilitar a extensão, ela cria uma visão com informações como:
 
 1. ##### Habilitação:
 
-   A extensão **pg\_stat\_statements** deve ser habilitada adicionando ‘pg\_stat\_statements’ao [shared\_preload\_libraries](https://www.postgresql.org/docs/current/runtime-config-client.html#GUC-SHARED-PRELOAD-LIBRARIES) em postgresql.conf, pois requer memória compartilhada adicional. Isso significa que é necessário reiniciar o servidor para adicionar ou remover o módulo.
+   A extensão **pg_stat_statements** deve ser habilitada adicionando ‘pg_stat_statements’ao [shared_preload_libraries](https://www.postgresql.org/docs/current/runtime-config-client.html#GUC-SHARED-PRELOAD-LIBRARIES) em postgresql.conf, pois requer memória compartilhada adicional. Isso significa que é necessário reiniciar o servidor para adicionar ou remover o módulo.
 
    Ao acessar o arquivo postgresql.com procuramos por algumas configurações e adicionamos a extensão da seguinte forma:  
-   shared\_preload\_libraries \= 'pg\_stat\_statements'  
-   pg\_stat\_statements.track \= all  
+   shared_preload_libraries = 'pg_stat_statements'  
+   pg_stat_statements.track = all  
       
    E por fim, reiniciamos o servidor:  
    sudo systemctl restart postgresql
@@ -519,7 +526,7 @@ Depois de habilitar a extensão, ela cria uma visão com informações como:
 2. ##### Criação:
 
    Depois devemos criar a extensão no banco de dados para utiliza-la:  
-   CREATE EXTENSION pg\_stat\_statements;  
+   CREATE EXTENSION pg_stat_statements;  
  
 
 
@@ -529,19 +536,19 @@ Após habilitar, podemos consultar a visão **`pg_stat_statements`** para monito
 
 1. Listar as queries mais demoradas:
 
-   SELECT query, total\_time, calls, mean\_time
+   SELECT query, total_time, calls, mean_time
 
-   FROM pg\_stat\_statements
+   FROM pg_stat_statements
 
-   ORDER BY total\_time DESC
+   ORDER BY total_time DESC
 
    LIMIT 10;
 
 2. Identificar queries executadas com mais frequência:
 
-   SELECT query, calls, total\_time
+   SELECT query, calls, total_time
 
-   FROM pg\_stat\_statements
+   FROM pg_stat_statements
 
    ORDER BY calls DESC
 
@@ -549,12 +556,12 @@ Após habilitar, podemos consultar a visão **`pg_stat_statements`** para monito
 
 
 3. Limpar os dados acumulados (resetar estatísticas):  
-   SELECT pg\_stat\_statements\_reset();
+   SELECT pg_stat_statements_reset();
 
 ### Comparação e Documentação:
 
 [![][image3]](https://www.postgresql.org/docs/current/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW)  
-[https://www.postgresql.org/docs/current/monitoring-stats.html\#MONITORING-PG-STAT-ACTIVITY-VIEW](https://www.postgresql.org/docs/current/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW)
+[https://www.postgresql.org/docs/current/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW](https://www.postgresql.org/docs/current/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW)
 
 ## Monitoramento de Índices
 
@@ -565,7 +572,7 @@ O Monitoramento do índice serve para verificar como está a saúde do índice, 
 
 ### Ferramentas e extensões
 
-#### pg\_stat\_user\_indexes/pg\_stat\_all\_indexes:
+#### pg_stat_user_indexes/pg_stat_all_indexes:
 
 Essas visões mostram estatísticas de uso dos índices, ajudando a entender a eficiência e a frequência com que os índices estão sendo acessados (ou que nunca foram utilizados)
 
@@ -574,14 +581,14 @@ Essas visões mostram estatísticas de uso dos índices, ajudando a entender a e
 3. **schemaname**: O nome do esquema onde a tabela e o índice estão localizados.  
 4. **relname**: O nome da tabela à qual o índice pertence.  
 5. **indexrelname**: O nome do índice.  
-6. **idx\_scan**: Quantidade de vezes que esse índice foi usado para buscar dados.  
-7. **idx\_tup\_read**: Número de registros lidos pelo índice (isto é, registros que foram encontrados na busca pelo índice).  
-8. **idx\_tup\_fetch**: Número de linhas efetivamente retornadas para a consulta
+6. **idx_scan**: Quantidade de vezes que esse índice foi usado para buscar dados.  
+7. **idx_tup_read**: Número de registros lidos pelo índice (isto é, registros que foram encontrados na busca pelo índice).  
+8. **idx_tup_fetch**: Número de linhas efetivamente retornadas para a consulta
 
-**select** \* **from** pg\_stat\_all\_indexes  
-**select** \* **from** pg\_stat\_user\_indexes
+**select** * **from** pg_stat_all_indexes  
+**select** * **from** pg_stat_user_indexes
 
-#### pg\_statio\_all\_indexes:
+#### pg_statio_all_indexes:
 
 Essa view ajuda a monitorar a eficiência do uso de cache e acessos aos blocos de dados, fornecendo informações sobre a quantidade de leituras realizadas nos índices, ajudando a entender o quanto os índices dependem do cache em memória (`shared buffers`) ou se estão sendo carregados frequentemente do disco (o que pode indicar um problema de desempenho).
 
@@ -590,8 +597,8 @@ Essa view ajuda a monitorar a eficiência do uso de cache e acessos aos blocos d
 3. **schemaname**: Nome do esquema onde o índice está localizado.  
 4. **relname**: Nome da tabela à qual o índice pertence.  
 5. **indexrelname**: Nome do índice.  
-6. **idx\_blks\_read**: Número de blocos de índice **lidos do disco**.  
-7. **idx\_blks\_hit**: Número de blocos de índice **encontrados no cache (shared buffers)**.
+6. **idx_blks_read**: Número de blocos de índice **lidos do disco**.  
+7. **idx_blks_hit**: Número de blocos de índice **encontrados no cache (shared buffers)**.
 
 ### Funções
 
@@ -605,7 +612,7 @@ Para ativar essa função:
 CREATE EXTENSION pgstattuple;
 
 E para executar a análise em um índice específico:  
-SELECT \* FROM pgstatindex('nome\_do\_indice');
+SELECT * FROM pgstatindex('nome_do_indice');
 
 1. **`version`** → Versão da arvore b-tree.  
 2. **`tree_level`** → Nível da árvore B-tree, indicando quantos niveis de nós exitem entre a raiz e as páginas folha (as paginas folhas sempre serão o nivel 0).  
@@ -633,14 +640,14 @@ O explain mostra como as tabelas envolvidas em uma instrução serão escaneadas
 
 ### Sintaxe básica do explain:
 
-EXPLAIN \[ ( option \[, ...\] ) \] select \* from tabela;
+EXPLAIN [ ( option [, ...] ) ] select * from tabela;
 
 onde option pode ser um dos seguintes:
 
 ![][image4]
 
-1. **ANALYZE**: O Analyze executa o “select \* from tabela” e retorna as estatísticas e tempo de execução **reais** nas informações, incluindo o tempo total decorrido gasto em cada nó do plano e o número de linhas retornadas.  
-   1. EXPLAIN ANALYZE SELECT \* FROM tabela;
+1. **ANALYZE**: O Analyze executa o “select * from tabela” e retorna as estatísticas e tempo de execução **reais** nas informações, incluindo o tempo total decorrido gasto em cada nó do plano e o número de linhas retornadas.  
+   1. EXPLAIN ANALYZE SELECT * FROM tabela;
 
 2. **VERBOSE**: O Verbose fornece informações adicionais sobre o plano de execução da query, tornando a saída mais detalhada que o EXPLAIN padrão. Algumas das informações adicionais são:  
    1. Lista de colunas de saída para cada nó do plano de execução;  
@@ -650,30 +657,30 @@ onde option pode ser um dos seguintes:
    5. Aliases usados na query.
 
 E sua sintaxe é:  
-	      a.   EXPLAIN (VERBOSE) SELECT \* FROM tabela WHERE condicao;
+	      a.   EXPLAIN (VERBOSE) SELECT * FROM tabela WHERE condicao;
 
 3. **COSTS**: O Costs exibe os custos estimados pelo otimizador para cada operação no plano de execução. Esses custos são valores abstratos que indicam o custo relativo de cada etapa do plano, considerando fatores como leitura de disco, CPU e número de linhas. Ele mostra também o número estimado de linhas e a largura média (em bytes) das linhas processadas. Por padrão, essa opção é ativada.  
     **Sintaxe:**  
-      EXPLAIN (COSTS) SELECT \* FROM tabela WHERE condicao;
+      EXPLAIN (COSTS) SELECT * FROM tabela WHERE condicao;
 
      
 4. **SETTINGS**: O Settings informa quais configurações do PostgreSQL afetaram a geração do plano de execução. Isso pode incluir parâmetros como `enable_seqscan`, `work_mem`, `effective_cache_size` e outros que influenciam diretamente na escolha do plano. É útil para auditoria e análise de comportamento do otimizador.  
     **Sintaxe:**  
-      EXPLAIN (SETTINGS) SELECT \* FROM tabela;
+      EXPLAIN (SETTINGS) SELECT * FROM tabela;
 
-5. **GENERIC\_PLAN**: O Generic Plan força o uso de um plano genérico ao invés de um plano customizado por parâmetro (como em *prepared statements*). Isso permite analisar como o PostgreSQL executaria a consulta sem considerar valores específicos de entrada, útil para entender como funcionam os planos genéricos em execução repetida.  
+5. **GENERIC_PLAN**: O Generic Plan força o uso de um plano genérico ao invés de um plano customizado por parâmetro (como em *prepared statements*). Isso permite analisar como o PostgreSQL executaria a consulta sem considerar valores específicos de entrada, útil para entender como funcionam os planos genéricos em execução repetida.  
     **Sintaxe:**  
-      EXPLAIN (GENERIC\_PLAN TRUE) EXECUTE nome\_do\_prepared\_statement;
+      EXPLAIN (GENERIC_PLAN TRUE) EXECUTE nome_do_prepared_statement;
 
      
 6. **BUFFERS**: O Buffers mostra estatísticas detalhadas sobre a atividade de I/O de buffers (páginas de disco ou memória) durante a execução da query. Indica quantos blocos foram lidos do disco, quantos estavam em cache e quantos foram escritos. Só tem efeito quando usado junto com `ANALYZE`.  
     **Sintaxe:**  
-      EXPLAIN (ANALYZE, BUFFERS) SELECT \* FROM tabela;
+      EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM tabela;
 
      
 7. **SERIALIZE**: O Serialize permite visualizar como o plano de execução seria serializado em diferentes formatos — `NONE` (sem serialização), `TEXT` (representação em texto), ou `BINARY` (formato binário). Essa opção é mais usada em contextos de debugging ou análise interna de como os planos são armazenados/transmitidos.  
     **Sintaxe:**  
-      EXPLAIN (SERIALIZE TEXT) SELECT \* FROM tabela;
+      EXPLAIN (SERIALIZE TEXT) SELECT * FROM tabela;
 
      
 8. **WAL**: O WAL (Write-Ahead Logging) exibe informações sobre a quantidade de dados gerados para o WAL durante a execução da query. Isso é útil principalmente para comandos de escrita como `INSERT`, `UPDATE` e `DELETE`, ajudando a entender o impacto da query na geração de logs para recuperação.  
@@ -683,17 +690,17 @@ E sua sintaxe é:
      
 9. **TIMING**: O Timing controla a exibição dos tempos reais gastos em cada nó do plano. Ele é ativado automaticamente com `ANALYZE`, mas pode ser desativado com `TIMING FALSE`, o que reduz a sobrecarga da análise de desempenho. Útil quando se quer avaliar apenas contagens e buffers, sem medir tempo.  
     **Sintaxe:**  
-      EXPLAIN (ANALYZE, TIMING FALSE) SELECT \* FROM tabela;
+      EXPLAIN (ANALYZE, TIMING FALSE) SELECT * FROM tabela;
 
      
 10. **SUMMARY**: O Summary adiciona ao final do `EXPLAIN ANALYZE` um resumo com estatísticas agregadas, como tempo total, número total de linhas, buffers totais e dados de WAL, se habilitados. Está ativado por padrão com `ANALYZE`, mas pode ser desativado com `SUMMARY FALSE`.  
      **Sintaxe:**  
-       EXPLAIN (ANALYZE, SUMMARY FALSE) SELECT \* FROM tabela;
+       EXPLAIN (ANALYZE, SUMMARY FALSE) SELECT * FROM tabela;
 
       
 11. **MEMORY**: O Memory mostra estatísticas sobre o uso de memória durante a execução da query. Informa quanto de memória foi usado por cada nó do plano, inclusive em estruturas temporárias como *hash tables* e *sorts*. Só tem efeito com `ANALYZE`.  
      **Sintaxe:**  
-       EXPLAIN (ANALYZE, MEMORY) SELECT \* FROM tabela;
+       EXPLAIN (ANALYZE, MEMORY) SELECT * FROM tabela;
 
       
 12. **FORMAT**:  
@@ -703,7 +710,7 @@ E sua sintaxe é:
     2. JSON: útil para análise programática;  
     3. YAML e XML: opções mais estruturadas para integração com ferramentas. Permite adaptar a saída de acordo com a necessidade (leitura humana ou automação).  
         **Sintaxe:**  
-          EXPLAIN (FORMAT JSON) SELECT \* FROM tabela;
+          EXPLAIN (FORMAT JSON) SELECT * FROM tabela;
 
 ### Documentação explain
 
@@ -748,33 +755,33 @@ Também é essencial verificar o uso de **memória das conexões.** Se houver fa
 5. **Operações Administrativas**:  
    * Tarefas como criação de índices, análise de estatísticas e manutenção de tabelas também exigem uso significativo de CPU.
 
-\*Cada processamento possui um PID (Process ID) interno do sistema operacional, permitindo verificar o consumo de CPU. Uma conexão que consome muita CPU pode indicar consultas pesadas e falta de recursos no servidor.
+*Cada processamento possui um PID (Process ID) interno do sistema operacional, permitindo verificar o consumo de CPU. Uma conexão que consome muita CPU pode indicar consultas pesadas e falta de recursos no servidor.
 
 ### 
 
 ### **Verificando conexões ativas:**
 
-Um jeito de verificar as conexões ativas é utilizando o **pg\_stat\_activity** como já visto anteriormente.
+Um jeito de verificar as conexões ativas é utilizando o **pg_stat_activity** como já visto anteriormente.
 
 ### **Estatísticas de desempenho Banco**
 
 	  
-Para ver as estatísticas dos clusters dos bancos de dados que estão abertos podemos utilizar o pg\_stat\_databse:
+Para ver as estatísticas dos clusters dos bancos de dados que estão abertos podemos utilizar o pg_stat_databse:
 
 SELECT  
     datname,  
     numbackends,  
-    xact\_commit,  
-    xact\_rollback,  
-    blks\_read,  
-    blks\_hit,  
-    tup\_returned,  
-    tup\_fetched,  
-    tup\_inserted,  
-    tup\_updated,  
-    tup\_deleted  
+    xact_commit,  
+    xact_rollback,  
+    blks_read,  
+    blks_hit,  
+    tup_returned,  
+    tup_fetched,  
+    tup_inserted,  
+    tup_updated,  
+    tup_deleted  
 FROM  
-    pg\_stat\_database;
+    pg_stat_database;
 
 ## **Pooling:**
 
@@ -827,49 +834,49 @@ Aqui estão algumas funcionalidades principais:
 
 #### Como Utilizar?:
 
-##### 1\. Instalar o pgbench
+##### 1. Instalar o pgbench
 
 Se você já tem o PostgreSQL instalado, o pgbench pode ter vindo junto. Caso contrário, instale o pacote de ferramentas do PostgreSQL:
 
 sudo apt-get install postgresql-contrib
 
-##### 2\. Criar uma base de dados de testes
+##### 2. Criar uma base de dados de testes
 
 O pgbench precisa de um banco de dados no PostgreSQL para realizar os testes. Crie um banco de dados, caso ainda não tenha um:
 
-createdb nome\_do\_banco
+createdb nome_do_banco
 
-##### 3\. Inicializar os dados de teste
+##### 3. Inicializar os dados de teste
 
 Antes de começar a rodar o pgbench, você precisa popular o banco de dados com dados de benchmark. Para isso, use o seguinte comando:
 
-pgbench \-i nome\_do\_banco
+pgbench -i nome_do_banco
 
-Aqui, a flag \-i inicializa o banco com dados de teste. Por padrão, ele cria três tabelas (pgbench\_accounts, pgbench\_branches, pgbench\_history) com um número predefinido de registros.
+Aqui, a flag -i inicializa o banco com dados de teste. Por padrão, ele cria três tabelas (pgbench_accounts, pgbench_branches, pgbench_history) com um número predefinido de registros.
 
-Você também pode definir o tamanho do banco de dados com a opção \-s (escala). Por exemplo, para criar um banco com 10 vezes mais registros:
+Você também pode definir o tamanho do banco de dados com a opção -s (escala). Por exemplo, para criar um banco com 10 vezes mais registros:
 
-pgbench \-i \-s 10 nome\_do\_banco
+pgbench -i -s 10 nome_do_banco
 
-##### 4\. Executar o benchmark
+##### 4. Executar o benchmark
 
 Agora que o banco de dados está preparado, execute o benchmark com o comando:
 
-pgbench nome\_do\_banco
+pgbench nome_do_banco
 
 Isso iniciará o pgbench com as configurações padrão, simulando 10 clientes conectados simultaneamente, cada um executando transações até atingir 10 segundos de execução.
 
-##### 5\. Ajustar parâmetros de execução
+##### 5. Ajustar parâmetros de execução
 
 Você pode personalizar as opções de execução com os seguintes parâmetros:
 
 **Número de clientes (conexões simultâneas)**: Define quantas conexões de cliente você quer simular. Exemplo com 20 clientes:
 
-pgbench \-c 20 nome\_do\_banco
+pgbench -c 20 nome_do_banco
 
 **Número de threads**: Para definir quantas threads de execução serão usadas. Exemplo com 4 threads:
 
-pgbench \-j 4 nome\_do\_banco
+pgbench -j 4 nome_do_banco
 
 * Threads são linhas de execução que permitem que diferentes partes de um programa rodem ao mesmo tempo, maximizando o uso do processador, especialmente em CPUs com múltiplos núcleos. Nesse contexto, as threads distribuem a carga de trabalho pelos núcleos da CPU, simulando múltiplos clientes conectados ao banco de dados. Isso torna os testes mais realistas e eficientes em servidores multicore.
 
@@ -886,13 +893,13 @@ Ao rodar o *pgbench* com múltiplas threads em uma máquina multicore, cada thre
 
 **Duração do teste**: Defina por quanto tempo, em segundos, o teste será executado. Exemplo com 60 segundos:
 
-pgbench \-T 60 nome\_do\_banco
+pgbench -T 60 nome_do_banco
 
 **Número de transações**: Define quantas transações cada cliente deve executar. Exemplo com 100 transações por cliente:
 
-pgbench \-t 100 nome\_do\_banco
+pgbench -t 100 nome_do_banco
 
-##### 6\. Visualizar resultados
+##### 6. Visualizar resultados
 
 Depois de executar o comando, o pgbench apresentará os resultados, incluindo métricas como:
 
@@ -905,7 +912,7 @@ Esses dados ajudam a avaliar o desempenho do seu banco de dados PostgreSQL sob c
 
 Aqui está um exemplo de uso com 30 clientes, 5 threads e 120 segundos de execução:
 
-pgbench \-c 30 \-j 5 \-T 120 nome\_do\_banco
+pgbench -c 30 -j 5 -T 120 nome_do_banco
 
 Isso simula 30 clientes simultâneos em 5 threads, rodando transações por 120 segundos.
 
@@ -915,11 +922,11 @@ Se quiser um teste mais avançado, também é possível criar scripts SQL person
 
 ## Backup Lógico:
 
-O backup lógico refere-se ao processo de exportar os dados e a estrutura do banco de dados em um formato que pode ser facilmente manipulado, migrado ou restaurado. No PostgreSQL, isso é feito com a ferramenta pg\_dump, que gera um arquivo .sql contendo comandos SQL ou um arquivo .custom que pode ser restaurado posteriormente usando psql ou pg\_restore.
+O backup lógico refere-se ao processo de exportar os dados e a estrutura do banco de dados em um formato que pode ser facilmente manipulado, migrado ou restaurado. No PostgreSQL, isso é feito com a ferramenta pg_dump, que gera um arquivo .sql contendo comandos SQL ou um arquivo .custom que pode ser restaurado posteriormente usando psql ou pg_restore.
 
-### Pg\_dump:
+### Pg_dump:
 
-O pg\_dump é um utilitário para fazer backup de um banco de dados PostgreSQL. Ele realiza backups consistentes mesmo se o banco de dados estiver sendo usado simultaneamente. O pg\_dump não bloqueia o acesso de outros usuários ao banco de dados (leitores ou escritores). Os dumps podem ser gerados em formato de script (.sql) ou arquivo compactado. 
+O pg_dump é um utilitário para fazer backup de um banco de dados PostgreSQL. Ele realiza backups consistentes mesmo se o banco de dados estiver sendo usado simultaneamente. O pg_dump não bloqueia o acesso de outros usuários ao banco de dados (leitores ou escritores). Os dumps podem ser gerados em formato de script (.sql) ou arquivo compactado. 
 
 Formatos de Backup:  
 ![][image5]
@@ -932,24 +939,24 @@ Formatos de Backup:
 
 A sintaxe básica para criamos o dump .sql é a seguinte:
 
-pg\_dump \-U usuario \-d nome\_do\_banco \-F p \-f backup.sql
+pg_dump -U usuario -d nome_do_banco -F p -f backup.sql
 
 Explicação dos parâmetros:
 
-* \-U usuario: Define o usuário do PostgreSQL que realizará o backup.  
-* \-d nome\_do\_banco: Nome do banco de dados que será exportado.  
-* \-F p: Define o formato do backup. O formato "p” deve der usado para se quiser um arquivo .sql legível.  
-* \-f backup.sql: Nome do arquivo de saída contendo o backup.
+* -U usuario: Define o usuário do PostgreSQL que realizará o backup.  
+* -d nome_do_banco: Nome do banco de dados que será exportado.  
+* -F p: Define o formato do backup. O formato "p” deve der usado para se quiser um arquivo .sql legível.  
+* -f backup.sql: Nome do arquivo de saída contendo o backup.
 
 Caso o PostgreSQL esteja rodando em outra máquina ou porta diferente, você pode especificar:
 
-pg\_dump \-h host \-p porta \-U usuario \-d nome\_do\_banco \-F c \-f backup.sql
+pg_dump -h host -p porta -U usuario -d nome_do_banco -F c -f backup.sql
 
 ###### *Restauração .sql:*
 
 utilize o psql:
 
-psql \-U usuario \-d nome\_do\_banco \-f backup.sql
+psql -U usuario -d nome_do_banco -f backup.sql
 
 2. ##### Backup .dump:
 
@@ -958,39 +965,39 @@ psql \-U usuario \-d nome\_do\_banco \-f backup.sql
 ###### *Criação do backup:*
 
 Para criar um backup no formato .dump, utilize o comando:  
-pg\_dump \-U usuario \-d nome\_do\_banco \-F c \-f backup.dump
+pg_dump -U usuario -d nome_do_banco -F c -f backup.dump
 
 Explicação dos parâmetros:
 
-* \-U usuario → Define o usuário do PostgreSQL que realizará o backup.  
-* \-d nome\_do\_banco → Nome do banco de dados que será exportado.  
-* \-F c → Define o formato **custom** (arquivo binário específico do PostgreSQL).  
-* \-f backup.dump → Nome do arquivo de backup gerado.
+* -U usuario → Define o usuário do PostgreSQL que realizará o backup.  
+* -d nome_do_banco → Nome do banco de dados que será exportado.  
+* -F c → Define o formato **custom** (arquivo binário específico do PostgreSQL).  
+* -f backup.dump → Nome do arquivo de backup gerado.
 
 Se o PostgreSQL estiver rodando em outro servidor ou porta, adicione:
 
-pg\_dump \-h host \-p porta \-U usuario \-d nome\_do\_banco \-F c \-f backup.dump
+pg_dump -h host -p porta -U usuario -d nome_do_banco -F c -f backup.dump
 
 ###### *Restaurando o .dump:*
 
-pg\_restore \-U usuario \-d nome\_do\_banco backup.dump
+pg_restore -U usuario -d nome_do_banco backup.dump
 
 Se o banco de dados ainda **não existir**, primeiro crie-o e depois restaure:
 
-createdb \-U usuario nome\_do\_banco  
-pg\_restore \-U usuario \-d nome\_do\_banco backup.dump
+createdb -U usuario nome_do_banco  
+pg_restore -U usuario -d nome_do_banco backup.dump
 
 ###### *Restaurando Esquemas ou Tabelas Específicas:*
 
-Como o formato \-F c permite restauração parcial, você pode restaurar apenas tabelas ou esquemas específicos:
+Como o formato -F c permite restauração parcial, você pode restaurar apenas tabelas ou esquemas específicos:
 
-pg\_restore \-U usuario \-d nome\_do\_banco \-t nome\_da\_tabela backup.dump
+pg_restore -U usuario -d nome_do_banco -t nome_da_tabela backup.dump
 
 Ou restaurar em paralelo para mais velocidade:
 
-pg\_restore \-U usuario \-d nome\_do\_banco \-j 4 backup.dump
+pg_restore -U usuario -d nome_do_banco -j 4 backup.dump
 
-*(O \-j 4 significa que ele usará 4 threads para a restauração, tornando-a mais rápida.)*
+*(O -j 4 significa que ele usará 4 threads para a restauração, tornando-a mais rápida.)*
 
 3. ##### Backup Directory:
 
@@ -998,23 +1005,23 @@ pg\_restore \-U usuario \-d nome\_do\_banco \-j 4 backup.dump
 
 ###### *Criação do backup:*
 
-pg\_dump \-U usuario \-F d \-f caminho/do/diretorio nome\_do\_banco
+pg_dump -U usuario -F d -f caminho/do/diretorio nome_do_banco
 
 Explicação dos parâmetros:
 
-* \-U usuario → Define o usuário do PostgreSQL que realizará o backup.  
-* \-F d → Define o formato **directory** (cria um diretório com todos os dados).  
-* \-f backup.dump → Nome do diretório que será o dump. Atenção, esse diretório **não deve existir previamente** — o `pg_dump` vai criá-lo. Se ele já existir, o comando vai falhar.
+* -U usuario → Define o usuário do PostgreSQL que realizará o backup.  
+* -F d → Define o formato **directory** (cria um diretório com todos os dados).  
+* -f backup.dump → Nome do diretório que será o dump. Atenção, esse diretório **não deve existir previamente** — o `pg_dump` vai criá-lo. Se ele já existir, o comando vai falhar.
 
 Se o PostgreSQL estiver rodando em outro servidor ou porta, adicione:
 
-pg\_dump \-h host \-p porta \-U usuario \-d nome\_do\_banco \-F d \-f \<caminho/do/diretorio\>
+pg_dump -h host -p porta -U usuario -d nome_do_banco -F d -f <caminho/do/diretorio>
 
 ###### 
 
 ###### *Restaurando o banco no diretório:*
 
-pg\_restore \-h host \-p porta \-U usuario \-d banco\_destino \-F d caminho/do/diretorio
+pg_restore -h host -p porta -U usuario -d banco_destino -F d caminho/do/diretorio
 
 4. ##### Backup .tar:
 
@@ -1022,21 +1029,21 @@ pg\_restore \-h host \-p porta \-U usuario \-d banco\_destino \-F d caminho/do/d
 
 ###### *Criação do backup:*
 
-pg\_dump \-h host \-p porta \-U usuario \-d nome\_do\_banco \-F t \-f caminho/arquivo.tar
+pg_dump -h host -p porta -U usuario -d nome_do_banco -F t -f caminho/arquivo.tar
 
 Explicação dos parâmetros:
 
-* \-h host → Define o host da conexão do PostgreSQL onde sera realizado o backup.  
-* \-p porta→ Define o host da conexão do PostgreSQL onde sera realizado o backup.  
-* \-U usuario → Define o usuário do PostgreSQL que realizará o backup.  
-* \-F t → Define o formato **.tar**.  
-* \-f backup.dump → Nome do diretório que será o dump. Atenção, esse diretório **não deve existir previamente** — o `pg_dump` vai criá-lo. Se ele já existir, o comando vai falhar.
+* -h host → Define o host da conexão do PostgreSQL onde sera realizado o backup.  
+* -p porta→ Define o host da conexão do PostgreSQL onde sera realizado o backup.  
+* -U usuario → Define o usuário do PostgreSQL que realizará o backup.  
+* -F t → Define o formato **.tar**.  
+* -f backup.dump → Nome do diretório que será o dump. Atenção, esse diretório **não deve existir previamente** — o `pg_dump` vai criá-lo. Se ele já existir, o comando vai falhar.
 
 ###### *Restaurando .tar*
 
-pg\_restore \-h host \-p porta \-U usuario \-d banco\_destino \-F t caminho/do/arquivo.tar
+pg_restore -h host -p porta -U usuario -d banco_destino -F t caminho/do/arquivo.tar
 
-#### Parâmetros do pg\_dump:
+#### Parâmetros do pg_dump:
 
 1. ##### Parâmetros de Controle do Backup:
 
@@ -1045,53 +1052,53 @@ pg\_restore \-h host \-p porta \-U usuario \-d banco\_destino \-F t caminho/do/a
    Utilizamos esse parâmetro para selecionar tabelas ou esquemas específicos e omitir dados  estrutura:  
      
    Selecionando Tabelas ou Esquemas Específicos:  
-* \-t tabela\_nome → Faz backup apenas de uma tabela específica.  
-  pg\_dump \-U usuario \-d nome\_do\_banco \-t minha\_tabela \-F p \-f tabela.sql  
+* -t tabela_nome → Faz backup apenas de uma tabela específica.  
+  pg_dump -U usuario -d nome_do_banco -t minha_tabela -F p -f tabela.sql  
     
-* \-n esquema\_nome → Faz backup apenas de um esquema específico.  
-  pg\_dump \-U usuario \-d nome\_do\_banco \-n meu\_esquema \-F c \-f esquema.dump  
+* -n esquema_nome → Faz backup apenas de um esquema específico.  
+  pg_dump -U usuario -d nome_do_banco -n meu_esquema -F c -f esquema.dump  
   Omitindo Dados ou Estrutura:  
-* \-s (**Schema-Only**) → Salva apenas a estrutura do banco (sem dados).  
-  pg\_dump \-U usuario \-d nome\_do\_banco \-s \-F p \-f estrutura.sql  
-* \-a (**Data-Only**) → Salva apenas os dados (sem estrutura).  
-  pg\_dump \-U usuario \-d nome\_do\_banco \-a \-F p \-f dados.sql
+* -s (**Schema-Only**) → Salva apenas a estrutura do banco (sem dados).  
+  pg_dump -U usuario -d nome_do_banco -s -F p -f estrutura.sql  
+* -a (**Data-Only**) → Salva apenas os dados (sem estrutura).  
+  pg_dump -U usuario -d nome_do_banco -a -F p -f dados.sql
 
 2. ##### Parâmetros de Performance: 
 
      
    Se o banco for grande, podemos dividir o backup em múltiplas threads para maior velocidade:
 
-pg\_dump \-U usuario \-d nome\_do\_banco \-F d \-j 4 \-f backup\_dir
+pg_dump -U usuario -d nome_do_banco -F d -j 4 -f backup_dir
 
-* \-j 4 → Usa 4 threads para acelerar a exportação.  
-* Funciona **apenas no formato \-F d** **(diretório)**.  
+* -j 4 → Usa 4 threads para acelerar a exportação.  
+* Funciona **apenas no formato -F d** **(diretório)**.  
 *   
 * Compressão do Backup (`-Z`) se o backup for muito grande, para compactá-lo diretamente:  
-  pg\_dump \-U usuario \-d nome\_do\_banco \-F c \-Z 9 \-f backup.dump  
-* \-Z \[0-9\] → Define o nível de compressão (0 \= sem compressão, 9 \= máximo).
+  pg_dump -U usuario -d nome_do_banco -F c -Z 9 -f backup.dump  
+* -Z [0-9] → Define o nível de compressão (0 = sem compressão, 9 = máximo).
 
 3. ##### Parâmetros para Segurança e confiabilidade:
 
-Por padrão, o pg\_dump pede a senha do usuário. Para evitar isso:  
-PGPASSWORD="minha\_senha" pg\_dump \-U usuario \-d nome\_do\_banco \-F c \-f backup.dump
+Por padrão, o pg_dump pede a senha do usuário. Para evitar isso:  
+PGPASSWORD="minha_senha" pg_dump -U usuario -d nome_do_banco -F c -f backup.dump
 
 * Ou salve a senha no arquivo .pgpass para evitar expô-la no terminal.
 
-4. ##### Ignorando Erros (\--ignore-version):
+4. ##### Ignorando Erros (--ignore-version):
 
 Se houver diferenças entre versões do PostgreSQL, pode ser necessário ignorar avisos de compatibilidade:
 
-pg\_dump \-U usuario \-d nome\_do\_banco \--ignore-version \-F c \-f backup.dump
+pg_dump -U usuario -d nome_do_banco --ignore-version -F c -f backup.dump
 
 5. ##### Outros Parâmetros Úteis:
 
-| \-a | Dump only the data, not the schema |
+| -a | Dump only the data, not the schema |
 | :---- | :---- |
-| \-s | Dump only the schema, no data |
-| \-c | Drop database before recreating |
-| \-C | Create database before restoring |
-| \-t | Dump the named table(s) only |
-| \-F | Format (c: custom, d: directory, t: tar) |
+| -s | Dump only the schema, no data |
+| -c | Drop database before recreating |
+| -C | Create database before restoring |
+| -t | Dump the named table(s) only |
+| -F | Format (c: custom, d: directory, t: tar) |
 
 ![][image6]
 
@@ -1127,9 +1134,9 @@ Outra forma de backup físico é copiar manualmente o diretório data do Postgre
 
 ### 	Backup Completo:
 
-O backup completo é o tipo mais básico e abrangente de backup. Ele cria uma cópia exata de todos os dados armazenados no banco de dados, incluindo todas as tabelas, índices, funções e outros objetos. O backup Completo é a forma mais comum no pg\_dump, sendo feito dessa forma:
+O backup completo é o tipo mais básico e abrangente de backup. Ele cria uma cópia exata de todos os dados armazenados no banco de dados, incluindo todas as tabelas, índices, funções e outros objetos. O backup Completo é a forma mais comum no pg_dump, sendo feito dessa forma:
 
-pg\_dump \-U usuario \-d nome\_do\_banco \-F c \-f backup.dump
+pg_dump -U usuario -d nome_do_banco -F c -f backup.dump
 
 * O backup completo é ideal para situações em que você deseja ter uma cópia completa do banco de dados como ponto de partida para restaurações posteriores. Também é recomendado para ambientes que não possuem grandes volumes de dados ou para aqueles em que a frequência de alterações é baixa.
 
@@ -1157,17 +1164,17 @@ Porém também devemos estar atentos com a complexidade na restauração. A Rest
 Usuários são úteis para gerenciar o acesso e as permissões no banco de dados. Cada usuário pode ter diferentes privilégios, como ler, escrever ou administrar dados, ajudando a manter a segurança e o controle. Por exemplo, você pode criar usuários com permissões limitadas para realizar apenas consultas ou dar acesso total a um administrador.
 
 1. Para criar um usuario:  
-   **CREATE USER nome\_do\_usuario WITH PASSWORD 'senha';**
+   **CREATE USER nome_do_usuario WITH PASSWORD 'senha';**
 
 2. Alterar a senha de um usuario:  
-   **ALTER USER nome\_do\_usuario WITH PASSWORD 'nova\_senha';**
+   **ALTER USER nome_do_usuario WITH PASSWORD 'nova_senha';**
 
 3. Conceder permissões a um usuário (como acesso a um banco de dados):  
-   **GRANT ALL PRIVILEGES ON DATABASE nome\_do\_banco TO nome\_do\_usuario;**
+   **GRANT ALL PRIVILEGES ON DATABASE nome_do_banco TO nome_do_usuario;**
 
 4. Revogar permissões:  
-   **REVOKE ALL PRIVILEGES ON DATABASE nome\_do\_banco FROM nome\_do\_usuario;**
+   **REVOKE ALL PRIVILEGES ON DATABASE nome_do_banco FROM nome_do_usuario;**
 
 5. Excluir um usuario:  
-   **DROP USER nome\_do\_usuario;**  
+   **DROP USER nome_do_usuario;**  
    
